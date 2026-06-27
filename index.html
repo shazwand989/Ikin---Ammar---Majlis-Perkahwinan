@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ikin &amp; Ammar - Majlis Perkahwinan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        olive: {
+                            DEFAULT: '#4b522a',
+                            dark: '#252a18',
+                            light: '#75804a'
+                        },
+                        cream: '#f6f0e3',
+                        parchment: '#ece2cf',
+                        blush: '#d5a19a',
+                        charcoal: '#141611',
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        body: ['Lora', 'Georgia', 'serif'],
+                        script: ['Great Vibes', 'cursive'],
+                    },
+                    backgroundImage: {
+                        'floral-pattern': "url('images/image_1.png')",
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .paper-grain {
+            background-image: url('images/image_7.png');
+            background-size: cover;
+        }
+        
+        .floral-paper {
+            background-image: url('images/image_6.png');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .soft-shadow {
+            box-shadow: 0 28px 90px rgba(20, 22, 17, 0.28);
+        }
+        
+        .float-slow {
+            animation: floatSlow 8s ease-in-out infinite;
+        }
+        
+        .float-soft {
+            animation: floatSoft 10s ease-in-out infinite;
+        }
+        
+        .disc-spin {
+            animation: discSpin 12s linear infinite;
+        }
+        
+        .hero-photo-frame {
+            border-radius: 48% 48% 1.5rem 1.5rem / 34% 34% 1.5rem 1.5rem;
+        }
+        
+        .hero-photo-frame img {
+            border-radius: 46% 46% 1rem 1rem / 32% 32% 1rem 1rem;
+        }
+        
+        body:not(.invitation-open) {
+            overflow: hidden;
+        }
+        
+        .invitation-gate {
+            perspective: 1400px;
+            transition: opacity 0.7s ease 0.65s, visibility 0.7s ease 0.65s;
+        }
+        
+        .gate-door {
+            background-image: linear-gradient(135deg, rgba(246, 240, 227, 0.93), rgba(236, 226, 207, 0.9)), url('images/image_7.png');
+            background-size: cover;
+            transition: transform 1.15s cubic-bezier(.2, .75, .2, 1), filter 1.15s ease;
+            will-change: transform;
+        }
+        
+        .gate-door-left {
+            transform-origin: left center;
+        }
+        
+        .gate-door-right {
+            transform-origin: right center;
+        }
+        
+        .gate-card {
+            transition: opacity 0.65s ease, transform 0.75s cubic-bezier(.2, .75, .2, 1);
+        }
+        
+        body.invitation-open .invitation-gate {
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+        
+        body.invitation-open .gate-door-left {
+            transform: translateX(-102%) rotateY(-28deg);
+            filter: brightness(0.94);
+        }
+        
+        body.invitation-open .gate-door-right {
+            transform: translateX(102%) rotateY(28deg);
+            filter: brightness(0.94);
+        }
+        
+        body.invitation-open .gate-card {
+            opacity: 0;
+            transform: translateY(-18px) scale(0.92);
+        }
+        
+        .invitation-gate.is-hidden {
+            display: none;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .gate-door,
+            .gate-card,
+            .invitation-gate,
+            .float-slow,
+            .float-soft,
+            .disc-spin {
+                animation: none;
+                transition-duration: 0.01ms;
+            }
+        }
+        
+        @media (max-width: 767px) {
+            body {
+                overflow-x: hidden;
+                padding-bottom: 4.5rem;
+            }
+            .mobile-nav-scroll {
+                justify-content: flex-start;
+                scrollbar-width: none;
+            }
+            .mobile-nav-scroll::-webkit-scrollbar {
+                display: none;
+            }
+            .hero-photo-frame {
+                border-radius: 2rem;
+            }
+            .hero-photo-frame img {
+                border-radius: 1.5rem;
+            }
+        }
+        
+        .mobile-bottom-nav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 45;
+            background: rgba(246, 240, 227, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(75, 82, 42, 0.12);
+            box-shadow: 0 -8px 32px rgba(20, 22, 17, 0.08);
+            padding: 0.5rem 0.25rem env(safe-area-inset-bottom, 0.5rem) 0.25rem;
+        }
+        
+        .mobile-bottom-nav a {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.2rem;
+            padding: 0.3rem 0.15rem;
+            border-radius: 0.75rem;
+            color: rgba(75, 82, 42, 0.55);
+            text-decoration: none;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            transition: color 0.25s, background 0.25s;
+        }
+        
+        .mobile-bottom-nav a i {
+            font-size: 1.2rem;
+            transition: transform 0.25s;
+        }
+        
+        .mobile-bottom-nav a:active {
+            color: #252a18;
+            background: rgba(75, 82, 42, 0.1);
+        }
+        
+        .mobile-bottom-nav a:active i {
+            transform: scale(1.15);
+        }
+        
+        .mobile-bottom-nav a.rsvp-link {
+            color: #d5a19a;
+            font-weight: 700;
+        }
+        
+        .mobile-bottom-nav a.rsvp-link:active {
+            color: #b88079;
+            background: rgba(213, 161, 154, 0.12);
+        }
+        
+        @media (min-width: 768px) {
+            .mobile-bottom-nav {
+                display: none;
+            }
+        }
+        
+        @keyframes floatSlow {
+            0%,
+            100% {
+                transform: translate3d(0, 0, 0) rotate(-8deg);
+            }
+            50% {
+                transform: translate3d(12px, -18px, 0) rotate(8deg);
+            }
+        }
+        
+        @keyframes floatSoft {
+            0%,
+            100% {
+                transform: translate3d(0, 0, 0) rotate(9deg);
+            }
+            50% {
+                transform: translate3d(-16px, 14px, 0) rotate(-5deg);
+            }
+        }
+        
+        @keyframes discSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="font-body text-charcoal bg-cream">
+
+    <!-- ==================== INVITATION OPENING ==================== -->
+    <div id="invitationGate" class="invitation-gate fixed inset-0 z-[80] flex items-center justify-center overflow-hidden bg-olive-dark px-5">
+        <img src="images/image_1.png" alt="" class="absolute inset-0 h-full w-full object-cover opacity-75">
+        <div class="absolute inset-0 bg-gradient-to-b from-olive-dark/20 via-olive-dark/45 to-charcoal/80"></div>
+        <div class="gate-door gate-door-left absolute left-0 top-0 h-full w-1/2 border-r border-olive/15"></div>
+        <div class="gate-door gate-door-right absolute right-0 top-0 h-full w-1/2 border-l border-olive/15"></div>
+        <img src="images/image_2.png" alt="" class="float-slow absolute right-6 top-20 w-20 opacity-80 md:right-24 md:w-32">
+        <img src="images/image_3.png" alt="" class="float-soft absolute bottom-20 left-6 w-14 opacity-75 md:left-24 md:w-24">
+
+        <div class="gate-card relative z-10 w-full max-w-[390px] cursor-pointer rounded-[2.2rem] border border-cream/35 bg-cream/95 p-5 text-center soft-shadow md:max-w-[460px] md:p-7">
+            <div class="relative overflow-hidden rounded-[1.8rem] bg-parchment px-6 py-10 md:px-8 md:py-12">
+                <img src="images/image_16.png" alt="" class="absolute inset-x-0 top-8 mx-auto w-[105%] opacity-20">
+                <img src="images/image_8.png" alt="" class="absolute left-1/2 top-4 w-[88%] -translate-x-1/2 opacity-20">
+                <div class="relative z-10">
+                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.42em] text-olive/65">Walimatul Urus</p>
+                    <h1 class="mt-5 font-script text-6xl leading-none text-olive-dark md:text-7xl">Ikin<br><span class="text-5xl md:text-6xl">&amp; Ammar</span></h1>
+                    <p class="mt-5 font-serif text-lg italic text-charcoal/65">08 Ogos 2026</p>
+                    <div class="mx-auto my-7 h-px w-20 bg-olive/25"></div>
+                    <p class="mx-auto max-w-xs text-sm leading-7 text-charcoal/58">Dengan segala hormatnya menjemput anda membuka undangan ini.</p>
+                    <button id="openInvitation" type="button" onclick="openInvitation()" class="relative z-20 mt-8 inline-flex items-center justify-center gap-3 rounded-full bg-olive px-7 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.24em] text-cream shadow-xl shadow-olive/20 transition hover:bg-olive-dark active:scale-[0.98]">
+                        Buka Kad
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                    </button>
+                </div>
+            </div>
+            <img src="images/image_17.png" alt="" class="absolute -bottom-8 left-1/2 w-20 -translate-x-1/2 drop-shadow-xl md:w-24">
+        </div>
+    </div>
+
+    <!-- ==================== HERO / COVER ==================== -->
+    <section id="home" class="relative min-h-[100svh] overflow-hidden bg-olive-dark">
+        <img src="images/image_1.png" alt="" class="absolute inset-0 h-full w-full object-cover opacity-80">
+        <div class="absolute inset-0 bg-gradient-to-b from-cream/35 via-cream/10 to-olive-dark/90"></div>
+        <img src="images/image_2.png" alt="" class="float-slow absolute right-4 top-28 w-16 opacity-80 md:right-24 md:w-36 md:opacity-90">
+        <img src="images/image_3.png" alt="" class="float-soft absolute bottom-28 left-4 w-12 opacity-75 md:left-28 md:w-24 md:opacity-85">
+
+        <div class="relative z-10 mx-auto grid min-h-[100svh] max-w-6xl items-center gap-8 px-5 pt-16 pb-16 md:grid-cols-[0.95fr_1.05fr] md:gap-10 md:px-8">
+            <div class="text-center md:text-left md:pr-4">
+                <p class="mb-5 text-xs font-semibold uppercase tracking-[0.42em] text-cream/75">Walimatul Urus</p>
+                <h1 class="font-script text-[5.25rem] leading-[0.82] text-cream drop-shadow-2xl sm:text-8xl md:text-9xl">
+                    Ikin<br><span class="text-[4.4rem] sm:text-7xl md:text-8xl">&amp; Ammar</span></h1>
+                <div class="my-6 h-px w-24 bg-cream/55 mx-auto md:my-8 md:mx-0 md:w-28"></div>
+                <p class="font-serif text-xl italic text-cream/85 md:text-3xl">08 Ogos 2026</p>
+                <p class="mx-auto mt-3 max-w-md text-sm leading-7 text-cream/72 md:mx-0 md:text-base">Dengan penuh kesyukuran, kami menjemput anda meraikan hari bahagia kami di Kampung Gajah, Perak.</p>
+                <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row md:mt-10 md:justify-start">
+                    <a href="#rsvp" class="inline-flex items-center justify-center gap-2 rounded-full bg-cream px-8 py-4 text-sm font-semibold uppercase tracking-[0.22em] text-olive-dark shadow-2xl shadow-charcoal/20 transition hover:bg-white active:scale-[0.98] md:px-9 md:py-4.5 md:text-base">
+                        RSVP
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="relative mx-auto w-full max-w-[300px] sm:max-w-[360px] md:max-w-[430px]">
+                <img src="images/image_8.png" alt="" class="absolute -right-8 -top-10 z-0 w-[74%] max-w-none opacity-45 pointer-events-none md:-right-16 md:-top-14 md:w-[92%] md:opacity-55">
+                <div class="hero-photo-frame relative z-10 mx-auto aspect-[3/4] overflow-hidden border border-cream/55 bg-cream/30 p-2.5 soft-shadow backdrop-blur-sm md:p-3">
+                    <img src="images/image_11.png" alt="Ikin dan Ammar" class="h-full w-full object-cover object-center">
+                    <div class="pointer-events-none absolute inset-2.5 bg-gradient-to-t from-charcoal/32 via-transparent to-cream/8 md:inset-3">
+                    </div>
+                </div>
+                <div class="absolute -bottom-4 -left-4 z-20 rounded-full bg-cream px-5 py-3 font-serif text-sm italic text-olive-dark shadow-xl md:-left-8 md:text-base">
+                    Ikin &amp; Ammar</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== COUPLE SECTION ==================== -->
+    <section id="couple" class="relative overflow-hidden bg-cream py-16 md:py-32">
+        <div class="absolute inset-0 opacity-45 floral-paper"></div>
+        <div class="relative z-10 mx-auto max-w-6xl px-5 md:px-8">
+            <div class="mx-auto mb-10 max-w-2xl text-center md:mb-14">
+                <span class="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-olive/70 md:text-xs md:tracking-[0.35em]">بِسْمِ
+                    اللَّهِ الرَّحْمَنِ الرَّحِيم</span>
+                <h2 class="mt-5 font-script text-5xl text-olive-dark md:mt-6 md:text-7xl">Pasangan Mempelai</h2>
+                <p class="mt-4 text-sm leading-7 text-charcoal/60">Dua hati disatukan dengan doa keluarga dan kasih yang diberkati.
+                </p>
+            </div>
+
+            <div class="grid items-center gap-8 md:grid-cols-[1fr_0.9fr]">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="overflow-hidden rounded-t-[7rem] rounded-b-2xl border border-olive/15 bg-white p-2 soft-shadow md:rounded-t-[9rem]">
+                        <img src="images/image_12.png" alt="Ikin dan Ammar berjalan bersama" class="h-[320px] w-full rounded-t-[6rem] rounded-b-xl object-cover sm:h-[420px] md:rounded-t-[8rem]">
+                    </div>
+                    <div class="overflow-hidden rounded-2xl border border-olive/15 bg-white p-2 soft-shadow sm:mt-14">
+                        <img src="images/image_13.png" alt="Ikin dan Ammar" class="h-[320px] w-full rounded-xl object-cover sm:h-[420px]">
+                    </div>
+                </div>
+
+                <div class="paper-grain rounded-[2rem] border border-olive/15 p-6 text-center soft-shadow md:p-12">
+                    <p class="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-olive/65 md:text-xs md:tracking-[0.32em]">
+                        Puteri kepada keluarga Rosli</p>
+                    <h3 class="mt-4 font-script text-5xl leading-none text-olive-dark md:text-6xl">Norashikin Ilyana
+                    </h3>
+                    <p class="mt-1 font-serif text-lg italic text-charcoal/55">Binti Rosli</p>
+                    <div class="mx-auto my-8 flex max-w-xs items-center justify-center gap-4">
+                        <span class="h-px flex-1 bg-olive/20"></span>
+                        <span class="font-script text-5xl text-blush">&amp;</span>
+                        <span class="h-px flex-1 bg-olive/20"></span>
+                    </div>
+                    <p class="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-olive/65 md:text-xs md:tracking-[0.32em]">
+                        Putera kepada keluarga Ahmat</p>
+                    <h3 class="mt-4 font-script text-5xl leading-none text-olive-dark md:text-6xl">Ammar Rusyaidi</h3>
+                    <p class="mt-1 font-serif text-lg italic text-charcoal/55">Bin Ahmat</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== INVITATION TEXT ==================== -->
+    <section id="invitation" class="relative overflow-hidden bg-olive-dark py-16 md:py-32">
+        <img src="images/image_9.png" alt="" class="absolute left-0 top-16 w-full opacity-35 mix-blend-screen">
+        <img src="images/image_2.png" alt="" class="float-slow absolute right-8 bottom-16 w-20 opacity-80 md:w-28">
+        <div class="relative z-10 mx-auto max-w-4xl px-5 text-center md:px-8">
+            <div class="mb-12">
+                <span class="text-cream/55 text-xs tracking-[0.4em] uppercase">Dengan Penuh Kesyukuran</span>
+            </div>
+
+            <div class="relative mx-auto max-w-2xl rounded-[2rem] border border-cream/20 bg-cream/95 p-6 text-charcoal soft-shadow md:rounded-[2.5rem] md:p-14">
+                <img src="images/image_4.png" alt="" class="absolute left-1/2 top-8 w-[90%] max-w-[520px] -translate-x-1/2 opacity-25 pointer-events-none">
+                <div class="relative z-10 space-y-6 font-serif text-lg leading-relaxed text-charcoal/70 italic md:text-xl">
+                    <p>Dengan nama Allah yang Maha Pemurah lagi Maha Penyayang,</p>
+                    <p>kami dengan segala hormatnya mengundang</p>
+                    <p class="text-olive/80">Dato' | Datin | Tuan | Puan | Encik | Cik</p>
+                    <p>ke majlis perkahwinan Puteri kami</p>
+                </div>
+
+                <div class="relative z-10 my-12">
+                    <div class="w-16 h-px bg-olive/25 mx-auto mb-6"></div>
+                    <h2 class="font-script text-5xl leading-none md:text-6xl text-olive-dark mb-2">Norashikin Ilyana
+                    </h2>
+                    <p class="font-serif text-lg text-charcoal/55 italic mb-6">Binti Rosli</p>
+                    <div class="flex items-center justify-center gap-4 mb-6">
+                        <div class="w-8 h-px bg-olive/20"></div>
+                        <span class="font-script text-3xl text-blush">dengan</span>
+                        <div class="w-8 h-px bg-olive/20"></div>
+                    </div>
+                    <p class="font-serif text-lg text-charcoal/55 italic mb-2">pilihan hatinya</p>
+                    <h2 class="font-script text-5xl leading-none md:text-6xl text-olive-dark">Ammar Rusyaidi</h2>
+                    <p class="font-serif text-lg text-charcoal/55 italic">Bin Ahmat</p>
+                    <div class="w-16 h-px bg-olive/25 mx-auto mt-6"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== EVENT DETAILS ==================== -->
+    <section id="details" class="relative overflow-hidden bg-parchment py-16 md:py-32">
+        <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-olive-dark/20 to-transparent"></div>
+        <div class="relative z-10 max-w-6xl mx-auto px-5 md:px-8">
+            <div class="text-center mb-10 md:mb-16">
+                <span class="text-olive/70 text-sm tracking-[0.3em] uppercase">Butiran Majlis</span>
+                <h2 class="font-script text-5xl md:text-7xl text-olive-dark mt-4">Save The Date</h2>
+                <div class="w-16 h-px bg-olive/30 mx-auto mt-6"></div>
+            </div>
+
+            <div class="grid gap-5 max-w-4xl mx-auto md:grid-cols-3 md:gap-8">
+                <!-- Date -->
+                <div class="text-center p-6 bg-cream/80 rounded-3xl border border-olive/10 soft-shadow hover:-translate-y-1 transition-all duration-500 md:p-8">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-olive/10 flex items-center justify-center">
+                        <i class="fa-regular fa-calendar text-2xl text-olive"></i>
+                    </div>
+                    <h3 class="font-serif text-lg text-charcoal/50 mb-3 tracking-wider uppercase">Tarikh</h3>
+                    <p class="font-script text-3xl text-olive-dark mb-1">08 Ogos 2026</p>
+                    <p class="text-charcoal/45 text-sm">Sabtu</p>
+                </div>
+
+                <!-- Time -->
+                <div class="text-center p-6 bg-cream/80 rounded-3xl border border-olive/10 soft-shadow hover:-translate-y-1 transition-all duration-500 md:p-8">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-olive/10 flex items-center justify-center">
+                        <i class="fa-regular fa-clock text-2xl text-olive"></i>
+                    </div>
+                    <h3 class="font-serif text-lg text-charcoal/50 mb-3 tracking-wider uppercase">Masa</h3>
+                    <p class="font-script text-3xl text-olive-dark mb-1">11:00 AM - 5:00 PM</p>
+                    <p class="text-charcoal/45 text-sm">Tengahari - Petang</p>
+                </div>
+
+                <!-- Venue -->
+                <div class="text-center p-6 bg-cream/80 rounded-3xl border border-olive/10 soft-shadow hover:-translate-y-1 transition-all duration-500 md:p-8">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-olive/10 flex items-center justify-center">
+                        <i class="fa-solid fa-location-dot text-2xl text-olive"></i>
+                    </div>
+                    <h3 class="font-serif text-lg text-charcoal/50 mb-3 tracking-wider uppercase">Lokasi</h3>
+                    <p class="font-script text-3xl text-olive-dark mb-1">Kampung Gajah</p>
+                    <p class="text-charcoal/45 text-sm">Perak</p>
+                </div>
+            </div>
+
+            <!-- Countdown -->
+            <div class="mt-12 text-center md:mt-16">
+                <h3 class="font-serif text-lg text-olive/60 tracking-[0.2em] uppercase mb-8">Menghitung Hari</h3>
+                <div class="grid grid-cols-4 gap-2 rounded-3xl bg-cream/55 p-3 md:flex md:justify-center md:gap-8 md:bg-transparent md:p-0" id="countdown">
+                    <div class="countdown-item rounded-2xl bg-cream/70 p-3 md:bg-transparent md:p-0">
+                        <div class="text-3xl md:text-6xl font-serif text-olive-dark countdown-number" id="days">00</div>
+                        <div class="text-xs text-charcoal/40 tracking-wider uppercase mt-2">Hari</div>
+                    </div>
+                    <div class="hidden text-4xl md:block md:text-6xl font-serif text-olive/30 self-start">:</div>
+                    <div class="countdown-item rounded-2xl bg-cream/70 p-3 md:bg-transparent md:p-0">
+                        <div class="text-3xl md:text-6xl font-serif text-olive-dark countdown-number" id="hours">00
+                        </div>
+                        <div class="text-xs text-charcoal/40 tracking-wider uppercase mt-2">Jam</div>
+                    </div>
+                    <div class="hidden text-4xl md:block md:text-6xl font-serif text-olive/30 self-start">:</div>
+                    <div class="countdown-item rounded-2xl bg-cream/70 p-3 md:bg-transparent md:p-0">
+                        <div class="text-3xl md:text-6xl font-serif text-olive-dark countdown-number" id="minutes">00
+                        </div>
+                        <div class="text-xs text-charcoal/40 tracking-wider uppercase mt-2">Minit</div>
+                    </div>
+                    <div class="hidden text-4xl md:block md:text-6xl font-serif text-olive/30 self-start">:</div>
+                    <div class="countdown-item rounded-2xl bg-cream/70 p-3 md:bg-transparent md:p-0">
+                        <div class="text-3xl md:text-6xl font-serif text-olive-dark countdown-number" id="seconds">00
+                        </div>
+                        <div class="text-xs text-charcoal/40 tracking-wider uppercase mt-2">Saat</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== LOCATION ==================== -->
+    <section id="location" class="relative overflow-hidden bg-cream py-16 md:py-32">
+        <div class="relative z-10 max-w-6xl mx-auto px-4">
+            <div class="text-center mb-10 md:mb-16">
+                <span class="text-olive/70 text-sm tracking-[0.3em] uppercase">Lokasi Majlis</span>
+                <h2 class="font-script text-5xl md:text-7xl text-olive-dark mt-4">Venue</h2>
+                <div class="w-16 h-px bg-olive/30 mx-auto mt-6"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto items-stretch">
+                <!-- Address card -->
+                <div class="paper-grain rounded-[2rem] p-6 border border-olive/15 flex flex-col justify-center soft-shadow md:p-8">
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="w-12 h-12 rounded-full bg-olive/10 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-house text-olive"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-lg text-olive-dark mb-2">Alamat</h3>
+                            <p class="text-charcoal/60 italic leading-relaxed">
+                                No. 107/108 Jalan Kenanga 2,<br> Bandar Baru Changkat Lada,<br> 36800 Kampung Gajah,<br> Perak
+                            </p>
+                        </div>
+                    </div>
+                    <a href="https://maps.google.com/?q=No.+107+108+Jalan+Kenanga+2+Bandar+Baru+Changkat+Lada+36800+Kampung+Gajah+Perak" target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center gap-2 mt-4 bg-olive hover:bg-olive-dark text-cream px-6 py-3 rounded-full text-sm tracking-wider uppercase transition-all duration-300">
+                        <i class="fa-solid fa-map-location-dot"></i> Buka di Google Maps
+                    </a>
+                </div>
+
+                <!-- Map image -->
+                <div class="rounded-[2rem] overflow-hidden border border-olive/15 bg-olive-dark p-5 h-64 md:h-auto md:p-6 soft-shadow flex items-center justify-center">
+                    <img src="images/image_5.png" alt="Ilustrasi lokasi majlis" class="w-full max-w-xl object-contain invert opacity-90">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== DOA / PRAYER ==================== -->
+    <section id="prayer" class="relative py-16 md:py-32 bg-olive-dark overflow-hidden">
+        <div class="absolute inset-0 opacity-15 floral-paper"></div>
+        <img src="images/image_3.png" alt="" class="float-soft absolute left-10 top-20 w-16 opacity-70 md:w-24">
+        <div class="relative z-10 max-w-4xl mx-auto px-4 text-center">
+            <div class="mb-12">
+                <span class="text-cream/50 text-sm tracking-[0.3em] uppercase">Doa &amp; Harapan</span>
+            </div>
+
+            <div class="space-y-7 font-serif text-base md:text-xl leading-relaxed text-cream/65 italic">
+                <p>
+                    Ya Allah, sesungguhnya dengan izin-Mu kami dipertemukan<br> dan dengan rahmat-Mu kami disatukan.
+                </p>
+                <p>
+                    Berkatilah permulaan ini, peliharalah cinta yang Engkau hadirkan,<br> dan jadikanlah setiap hari yang kami lalui sebagai jalan<br> untuk semakin mengenal kasih, sabar, dan syukur.
+                </p>
+                <p>
+                    Moga rumah yang dibina bukan sekadar tempat untuk pulang,<br> tetapi untuk menemukan ketenangan, harapan, dan keberkatan-Mu.
+                </p>
+            </div>
+
+            <div class="mt-12">
+                <span class="text-cream/40 text-4xl font-serif">آمين</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== GALLERY ==================== -->
+    <section class="relative py-16 md:py-32 bg-parchment">
+        <div class="relative z-10 max-w-6xl mx-auto px-4">
+            <div class="text-center mb-10 md:mb-16">
+                <span class="text-olive/70 text-sm tracking-[0.3em] uppercase">Galeri</span>
+                <h2 class="font-script text-5xl md:text-7xl text-olive-dark mt-4">Kenangan</h2>
+                <div class="w-16 h-px bg-olive/30 mx-auto mt-6"></div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+                <div class="aspect-[3/4] rounded-t-[4.5rem] rounded-b-2xl overflow-hidden border-[3px] border-cream bg-cream soft-shadow transition-all duration-500 group md:rounded-t-[7rem] md:border-4">
+                    <img src="images/image_12.png" alt="Ikin dan Ammar berjalan bersama" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                </div>
+                <div class="aspect-[3/4] rounded-2xl overflow-hidden border-[3px] border-cream bg-cream soft-shadow transition-all duration-500 group md:mt-10 md:border-4">
+                    <img src="images/image_13.png" alt="Potret Ikin dan Ammar" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                </div>
+                <div class="aspect-[3/4] rounded-2xl overflow-hidden border-[3px] border-cream bg-cream soft-shadow transition-all duration-500 group md:border-4">
+                    <img src="images/image_14.png" alt="Ikin dan Ammar di meja hantaran" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                </div>
+                <div class="aspect-[3/4] rounded-t-[4.5rem] rounded-b-2xl overflow-hidden border-[3px] border-cream bg-cream soft-shadow transition-all duration-500 group md:mt-10 md:rounded-t-[7rem] md:border-4">
+                    <img src="images/image_15.png" alt="Cincin pertunangan" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CONTACT / HUBUNGI ==================== -->
+    <section id="contact" class="relative overflow-hidden py-16 md:py-28 bg-olive-dark">
+        <div class="absolute inset-0 opacity-10 floral-paper"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-olive-dark via-olive-dark/90 to-charcoal/60"></div>
+        <div class="relative z-10 max-w-4xl mx-auto px-5 text-center">
+            <span class="text-cream/50 text-sm tracking-[0.3em] uppercase">Hubungi</span>
+            <h2 class="font-script text-5xl md:text-7xl text-cream mt-4">Sebarang Pertanyaan</h2>
+            <div class="w-16 h-px bg-cream/30 mx-auto mt-6 mb-12"></div>
+
+            <div class="grid gap-6 max-w-2xl mx-auto sm:grid-cols-2">
+                <a href="https://wa.me/60123456789" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 rounded-2xl bg-cream/10 backdrop-blur border border-cream/15 p-5 text-left transition hover:bg-cream/20 hover:border-cream/30">
+                    <div class="w-12 h-12 rounded-full bg-[#25D366]/20 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-brands fa-whatsapp text-2xl text-[#25D366]"></i>
+                    </div>
+                    <div>
+                        <p class="text-cream/50 text-xs tracking-wider uppercase">WhatsApp</p>
+                        <p class="text-cream font-semibold mt-1">012-345 6789</p>
+                    </div>
+                </a>
+                <a href="tel:+60123456789" class="flex items-center gap-4 rounded-2xl bg-cream/10 backdrop-blur border border-cream/15 p-5 text-left transition hover:bg-cream/20 hover:border-cream/30">
+                    <div class="w-12 h-12 rounded-full bg-cream/10 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-phone text-2xl text-cream/70"></i>
+                    </div>
+                    <div>
+                        <p class="text-cream/50 text-xs tracking-wider uppercase">Telefon</p>
+                        <p class="text-cream font-semibold mt-1">012-345 6789</p>
+                    </div>
+                </a>
+            </div>
+
+            <p class="mt-10 text-cream/40 text-sm italic">Untuk sebarang pertanyaan mengenai majlis, sila hubungi kami.
+            </p>
+        </div>
+    </section>
+
+    <!-- ==================== RSVP SECTION ==================== -->
+    <section id="rsvp" class="relative overflow-hidden py-16 md:py-32 bg-cream">
+        <img src="images/image_16.png" alt="" class="absolute -right-32 top-20 w-[560px] opacity-20 md:opacity-35">
+        <img src="images/image_17.png" alt="" class="absolute left-8 bottom-12 w-28 opacity-20 md:left-20 md:w-40">
+        <div class="relative z-10 max-w-5xl mx-auto px-5 md:px-8">
+            <div class="text-center mb-10 md:mb-16">
+                <span class="text-olive/70 text-sm tracking-[0.3em] uppercase">RSVP</span>
+                <h2 class="font-script text-5xl md:text-7xl text-olive-dark mt-4">Sahut Kehadiran</h2>
+                <p class="text-charcoal/50 mt-4 text-sm italic">Sila sahkan kehadiran anda sebelum 1 Ogos 2026</p>
+                <div class="w-16 h-px bg-olive/30 mx-auto mt-6"></div>
+            </div>
+
+            <!-- RSVP Form -->
+            <form id="rsvpForm" class="paper-grain max-w-2xl mx-auto space-y-5 rounded-[2rem] border border-olive/15 p-5 soft-shadow md:space-y-6 md:p-10">
+                <!-- Name -->
+                <div>
+                    <label for="name" class="block text-olive/70 text-sm tracking-wider uppercase mb-2">Nama Penuh <span
+                            class="text-red-500">*</span></label>
+                    <input type="text" id="name" name="name" required class="w-full px-5 py-4 bg-white/70 border border-olive/15 rounded-2xl text-charcoal placeholder-charcoal/30 focus:outline-none focus:border-olive/50 transition-all duration-300" placeholder="Sila masukkan nama anda">
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label for="email" class="block text-olive/70 text-sm tracking-wider uppercase mb-2">Emel</label>
+                    <input type="email" id="email" name="email" class="w-full px-5 py-4 bg-white/70 border border-olive/15 rounded-2xl text-charcoal placeholder-charcoal/30 focus:outline-none focus:border-olive/50 transition-all duration-300" placeholder="emel@example.com">
+                </div>
+
+                <!-- Phone -->
+                <div>
+                    <label for="phone" class="block text-olive/70 text-sm tracking-wider uppercase mb-2">No. Telefon
+                        <span class="text-red-500">*</span></label>
+                    <input type="tel" id="phone" name="phone" required class="w-full px-5 py-4 bg-white/70 border border-olive/15 rounded-2xl text-charcoal placeholder-charcoal/30 focus:outline-none focus:border-olive/50 transition-all duration-300" placeholder="012-3456789">
+                </div>
+
+                <!-- Attendance -->
+                <div>
+                    <label class="block text-olive/70 text-sm tracking-wider uppercase mb-3">Kehadiran <span
+                            class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                        <label class="relative flex items-center justify-center p-5 bg-white/70 border border-olive/15 rounded-2xl cursor-pointer hover:border-olive/40 transition-all duration-300 has-[:checked]:border-olive has-[:checked]:bg-olive/10">
+                            <input type="radio" name="attendance" value="hadir" required class="sr-only">
+                            <div class="text-center">
+                                <i class="fa-solid fa-check-circle text-2xl text-olive/45 mb-2 block"></i>
+                                <span class="text-charcoal/65 text-sm tracking-wider">Hadir</span>
+                            </div>
+                        </label>
+                        <label class="relative flex items-center justify-center p-5 bg-white/70 border border-olive/15 rounded-2xl cursor-pointer hover:border-olive/40 transition-all duration-300 has-[:checked]:border-red-400/50 has-[:checked]:bg-red-400/10">
+                            <input type="radio" name="attendance" value="tidak hadir" required class="sr-only">
+                            <div class="text-center">
+                                <i class="fa-solid fa-xmark-circle text-2xl text-charcoal/30 mb-2 block"></i>
+                                <span class="text-charcoal/65 text-sm tracking-wider">Tidak Hadir</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Number of guests -->
+                <div>
+                    <label for="guests" class="block text-olive/70 text-sm tracking-wider uppercase mb-2">Jumlah
+                        Tetamu</label>
+                    <select id="guests" name="guests" class="w-full px-5 py-4 bg-white/70 border border-olive/15 rounded-2xl text-charcoal focus:outline-none focus:border-olive/50 transition-all duration-300">
+                        <option value="1">1 orang</option>
+                        <option value="2">2 orang</option>
+                        <option value="3">3 orang</option>
+                        <option value="4">4 orang</option>
+                        <option value="5+">5+ orang</option>
+                    </select>
+                </div>
+
+                <!-- Message -->
+                <div>
+                    <label for="message" class="block text-olive/70 text-sm tracking-wider uppercase mb-2">Ucapan /
+                        Pesanan</label>
+                    <textarea id="message" name="message" rows="4" class="w-full px-5 py-4 bg-white/70 border border-olive/15 rounded-2xl text-charcoal placeholder-charcoal/30 focus:outline-none focus:border-olive/50 transition-all duration-300 resize-none" placeholder="Tinggalkan ucapan untuk pasangan pengantin..."></textarea>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="w-full py-4 bg-olive hover:bg-olive-dark text-cream font-serif text-lg tracking-[0.2em] uppercase rounded-2xl transition-all duration-300 hover:shadow-xl hover:shadow-olive/20 active:scale-[0.98]">
+                    Hantar RSVP
+                </button>
+
+                <!-- Success message (hidden by default) -->
+                <div id="rsvpSuccess" class="hidden text-center p-8 bg-olive/10 border border-olive/25 rounded-2xl">
+                    <i class="fa-solid fa-heart text-4xl text-olive mb-4"></i>
+                    <h3 class="font-serif text-xl text-olive-dark mb-2">Terima Kasih!</h3>
+                    <p class="text-charcoal/60">RSVP anda telah diterima. Kami tidak sabar untuk meraikan hari istimewa ini bersama anda.</p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- ==================== MUSIC PLAYER ==================== -->
+    <div class="fixed bottom-[5.5rem] right-4 z-40 md:bottom-6 md:right-6">
+        <button id="musicToggle" class="relative w-14 h-14 rounded-full bg-cream border border-olive/20 flex items-center justify-center text-olive hover:bg-white transition-all duration-300 shadow-2xl shadow-charcoal/20 group overflow-hidden md:h-16 md:w-16"
+            title="Play Music">
+            <img src="images/image_18.png" alt=""
+                class="absolute inset-2 h-10 w-10 disc-spin opacity-80 md:h-12 md:w-12">
+            <i id="musicIcon"
+                class="fa-solid fa-music relative z-10 text-lg text-olive-dark group-hover:scale-110 transition-transform"></i>
+            <span class="absolute -top-1 -right-1 w-4 h-4 bg-olive rounded-full animate-pulse hidden"
+                id="musicDot"></span>
+        </button>
+        <div class="mt-2 hidden w-40 rounded-2xl bg-cream/90 p-2 shadow-xl backdrop-blur md:block">
+            <img src="images/image_19.jpg" alt="P. Ramlee - Malam Bulan Di Pagar Bintang" class="h-20 w-full rounded-xl object-cover grayscale">
+        </div>
+    </div>
+
+    <!-- Hidden audio -->
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="mobile-bottom-nav">
+        <a href="#couple">
+            <i class="fa-solid fa-heart"></i>
+            <span>Kami</span>
+        </a>
+        <a href="#details">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Butiran</span>
+        </a>
+        <a href="#location">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Lokasi</span>
+        </a>
+
+        <a href="#contact">
+            <i class="fa-solid fa-phone"></i>
+            <span>Hubungi</span>
+        </a>
+        <a href="#rsvp" class="rsvp-link">
+            <i class="fa-solid fa-envelope"></i>
+            <span>RSVP</span>
+        </a>
+    </nav>
+
+    <audio id="bgMusic" loop preload="none">
+        <!-- P.Ramlee - Malam Bulan Di Pagar Bintang (Orkestra Melayu Instrumental) -->
+        <source src="sound/Tan Sri P. Ramlee - Malam Bulan Dipagar Bintang (Official Lyric Video).mp3"
+            type="audio/mpeg">
+    </audio>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-olive-dark border-t border-cream/10 py-12 text-center text-cream">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="font-script text-3xl text-cream/60 mb-4">Ikin &amp; Ammar</h2>
+            <p class="text-cream/30 text-sm mb-6">08 . 08 . 2026</p>
+            <p class="text-cream/20 text-xs">
+                &copy; 2026 Ikin &amp; Ammar. Hak Cipta Terpelihara.
+            </p>
+            <p class="text-cream/15 text-xs mt-2">
+                "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang." - Ar-Rum: 21
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        // ========== Invitation Opening ==========
+        const openInvitationBtn = document.getElementById('openInvitation');
+        const invitationGate = document.getElementById('invitationGate');
+
+        function openInvitation() {
+            if (document.body.classList.contains('invitation-open')) return;
+
+            document.body.classList.add('invitation-open');
+            playWeddingMusic();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+
+            setTimeout(() => {
+                invitationGate.setAttribute('aria-hidden', 'true');
+                invitationGate.classList.add('is-hidden');
+            }, 1200);
+        }
+
+        openInvitationBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            openInvitation();
+        });
+
+        invitationGate.addEventListener('click', openInvitation);
+
+        document.addEventListener('keydown', (event) => {
+            if (!document.body.classList.contains('invitation-open') && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                openInvitation();
+            }
+        });
+
+        // ========== Countdown Timer ==========
+        function updateCountdown() {
+            const target = new Date('2026-08-08T11:00:00+08:00').getTime();
+            const now = new Date().getTime();
+            const diff = target - now;
+
+            if (diff <= 0) {
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // ========== RSVP Form - Google Sheets Integration ==========
+        // Replace with your Google Apps Script Web App URL
+        const GOOGLE_SHEETS_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+
+        document.getElementById('rsvpForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Menghantar...';
+            submitBtn.disabled = true;
+
+            // If Google Sheets URL is not configured, just show success locally
+            if (GOOGLE_SHEETS_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+                // Simulate submission success
+                setTimeout(() => {
+                    this.querySelectorAll('input, select, textarea').forEach(el => {
+                        if (el.type !== 'submit') el.style.display = 'none';
+                    });
+                    this.querySelectorAll('label').forEach(el => el.style.display = 'none');
+                    submitBtn.style.display = 'none';
+                    document.getElementById('rsvpSuccess').classList.remove('hidden');
+                }, 1000);
+                return;
+            }
+
+            // Send to Google Sheets
+            fetch(GOOGLE_SHEETS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: new URLSearchParams(data).toString()
+                })
+                .then(() => {
+                    this.querySelectorAll('input, select, textarea').forEach(el => {
+                        if (el.type !== 'submit') el.style.display = 'none';
+                    });
+                    this.querySelectorAll('label').forEach(el => el.style.display = 'none');
+                    submitBtn.style.display = 'none';
+                    document.getElementById('rsvpSuccess').classList.remove('hidden');
+                })
+                .catch(() => {
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                    alert('Maaf, terdapat ralat. Sila cuba lagi.');
+                });
+        });
+
+        // ========== Music Player ==========
+        const musicToggle = document.getElementById('musicToggle');
+        const bgMusic = document.getElementById('bgMusic');
+        const musicIcon = document.getElementById('musicIcon');
+        const musicDot = document.getElementById('musicDot');
+        let isMusicPlaying = false;
+
+        function setMusicState(isPlaying) {
+            isMusicPlaying = isPlaying;
+            if (isPlaying) {
+                musicIcon.className = 'fa-solid fa-pause relative z-10 text-lg text-olive-dark group-hover:scale-110 transition-transform';
+                musicDot.classList.remove('hidden');
+                musicToggle.classList.add('border-olive');
+            } else {
+                musicIcon.className = 'fa-solid fa-music relative z-10 text-lg text-olive-dark group-hover:scale-110 transition-transform';
+                musicDot.classList.add('hidden');
+                musicToggle.classList.remove('border-olive');
+            }
+        }
+
+        function playWeddingMusic() {
+            bgMusic.volume = 0.55;
+            bgMusic.play()
+                .then(() => setMusicState(true))
+                .catch(() => setMusicState(false));
+        }
+
+        musicToggle.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                setMusicState(false);
+            } else {
+                playWeddingMusic();
+            }
+        });
+
+        // ========== Fade-in on Scroll Animation ==========
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            observer.observe(section);
+        });
+
+        // Make first section visible immediately
+        document.querySelector('#home').style.opacity = '1';
+        document.querySelector('#home').style.transform = 'translateY(0)';
+    </script>
+</body>
+
+</html>
